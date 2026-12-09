@@ -1,0 +1,28 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  <% if ENV["PGHOST"] %>
+  host: <%= ENV["PGHOST"] %>
+  <% end %>
+  <% if ENV["PGPORT"] %>
+  port: <%= ENV["PGPORT"] %>
+  <% end %>
+  <% if ENV["PGUSER"] %>
+  username: <%= ENV["PGUSER"] %>
+  <% end %>
+  <% if ENV["PGPASSWORD"] %>
+  password: <%= ENV["PGPASSWORD"].to_json %>
+  <% end %>
+
+development:
+  <<: *default
+  database: library_management_development
+
+test:
+  <<: *default
+  database: library_management_test
+
+production:
+  <<: *default
+  database: library_management_production

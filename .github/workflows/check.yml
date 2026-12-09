@@ -1,0 +1,50 @@
+name: Проверка Rails
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3.0'
+          bundler: '2.5.22'
+          bundler-cache: true
+      - run: bundle exec rails db:create db:migrate
+      - run: bundle exec rails runner script/check_database.rb
+      - run: bundle exec rails test
+      - name: Проверка моделей, если добавлены
+        run: |
+          if [ -f script/check_models.rb ]; then
+            bundle exec rails runner script/check_models.rb
+          fi
+      - name: Проверка наполнения и ассоциаций, если добавлены
+        run: |
+          if [ -f script/check_associations.rb ]; then
+            bundle exec rails db:seed
+            bundle exec rails runner script/check_associations.rb
+          fi

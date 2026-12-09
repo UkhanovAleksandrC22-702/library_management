@@ -1,0 +1,11 @@
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/config/master.key
+/config/credentials/*.key
+/.env
+/.env.*
+/public/assets
+/vendor/bundle
