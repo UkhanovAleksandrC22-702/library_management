@@ -1,0 +1,16 @@
+doctype html
+html lang="ru"
+  head
+    meta charset="utf-8"
+    meta name="viewport" content="width=device-width, initial-scale=1"
+    title Библиотечная система
+    = csrf_meta_tags
+    = csp_meta_tag
+    link rel="stylesheet" href="/application.css"
+  body
+    header
+      = render "shared/nav"
+    main.container
+      = yield
+    footer
+      = "Библиотечная система · #{Date.current.year}"
