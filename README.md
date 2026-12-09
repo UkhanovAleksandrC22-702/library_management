@@ -8,7 +8,20 @@
 
 ## ЛР 2 — MVC и статические страницы на Slim
 
-Добавлены Slim, PagesController с действиями home, about, contact, общий layout и навигация. Маршруты: /, /about, /contact. На главной странице выводятся дата, время, количество книг (0) и случайная фраза о чтении. Контакты демонстрационные.
+Добавлены Slim, PagesController с действиями home, about, contact, общий layout и навигация. Маршруты: /, /about, /contact. На главной странице выводятся дата, время и случайная фраза о чтении. Контакты демонстрационные.
+
+## ЛР 3 — ActiveRecord: модели и миграции
+
+Созданы четыре модели и таблицы. Внешние ключи добавлены через t.references.
+
+| Модель | Поля (без служебных id и timestamps) |
+|---|---|
+| Author | name:string, biography:text |
+| Book | title:string, isbn:string, publication_year:integer, author:references |
+| Member | name:string, email:string, phone:string |
+| Borrowing | book:references, member:references, borrowed_on:date, due_on:date, returned_on:date |
+
+После появления модели Book главная страница показывает реальное количество книг.
 
 ## Запуск
 
@@ -27,4 +40,15 @@
     bin/rails routes
     RAILS_ENV=test bin/rails db:migrate
     bin/rails test
+    bin/rails runner script/check_models.rb
 
+В консоли (bin/rails console) можно выполнить:
+
+    a = Author.create!(name: "Тестовый автор", biography: "Биография")
+    b = Book.create!(title: "Тестовая книга", isbn: "TEST-001", publication_year: 2020, author_id: a.id)
+    m = Member.create!(name: "Тестовый читатель", email: "test@example.com", phone: "000")
+    Borrowing.create!(book_id: b.id, member_id: m.id, borrowed_on: Date.current, due_on: Date.current + 14)
+    Author.find(a.id)
+    Book.find(b.id)
+
+Скрипт check_models.rb проверяет типы полей, создание и чтение записей в транзакции с откатом.

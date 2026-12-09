@@ -7,7 +7,7 @@ class PagesController < ApplicationController
 
   def home
     @current_time = Time.current
-    @books_count = 0
+    @books_count = Book.count
     @quote = QUOTES.sample
   end
 

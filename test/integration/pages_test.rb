@@ -7,7 +7,7 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Библиотечная система"
     assert_match(/Текущая дата: \d{2}\.\d{2}\.\d{4}/, response.body)
     assert_match(/Текущее время: \d{2}:\d{2}:\d{2}/, response.body)
-    assert_select "p", "Количество книг: 0"
+    assert_select "p", "Количество книг: #{Book.count}"
     assert_select "blockquote", count: 1
     assert_includes PagesController::QUOTES, css_select("blockquote").first.text
   end
