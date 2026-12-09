@@ -23,6 +23,12 @@
 
 После появления модели Book главная страница показывает реальное количество книг.
 
+## ЛР 4 — ActiveRecord: ассоциации и seed-файл
+
+Реализованы связи Author has_many :books / Book belongs_to :author, Book has_many :borrowings / Borrowing belongs_to :book, Member has_many :borrowings / Borrowing belongs_to :member.
+
+В db/seeds.rb добавлены 3 вымышленных автора, 5 книг, 4 читателя и 2 выдачи. Повторный запуск не дублирует записи.
+
 ## Запуск
 
 При установленных Ruby, Bundler и PostgreSQL:
@@ -30,6 +36,7 @@
     bundle install
     bin/rails db:create
     bin/rails db:migrate
+    bin/rails db:seed
     bin/rails server
 
 Открыть http://localhost:3000. Для подключения к PostgreSQL можно задать PGHOST, PGPORT, PGUSER, PGPASSWORD. По умолчанию используется локальное подключение. Базы: library_management_development и library_management_test.
@@ -41,14 +48,18 @@
     RAILS_ENV=test bin/rails db:migrate
     bin/rails test
     bin/rails runner script/check_models.rb
+    bin/rails runner script/check_associations.rb
 
-В консоли (bin/rails console) можно выполнить:
+В консоли (bin/rails console) после db:seed на чистой базе:
 
-    a = Author.create!(name: "Тестовый автор", biography: "Биография")
-    b = Book.create!(title: "Тестовая книга", isbn: "TEST-001", publication_year: 2020, author_id: a.id)
-    m = Member.create!(name: "Тестовый читатель", email: "test@example.com", phone: "000")
-    Borrowing.create!(book_id: b.id, member_id: m.id, borrowed_on: Date.current, due_on: Date.current + 14)
-    Author.find(a.id)
-    Book.find(b.id)
+    Author.count
+    Book.count
+    Member.count
+    Borrowing.count
+    Author.first.books
+    Member.first.borrowings
+    Book.first.borrowings
+    Borrowing.first.book
+    Borrowing.first.member
 
-Скрипт check_models.rb проверяет типы полей, создание и чтение записей в транзакции с откатом.
+Ожидаемое количество записей: 3 автора, 5 книг, 4 читателя, 2 выдачи. Скрипт check_models.rb проверяет типы полей, создание и чтение записей в транзакции с откатом. GitHub Actions выполняет автоматические проверки с PostgreSQL 14.
